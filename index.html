@@ -1,0 +1,1640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="NeoLink — Personal hub of projects, tools, resources, cybersecurity, trading, and gaming by Sandaru Gayantha.">
+<meta name="keywords" content="NeoLink, Sandaru Gayantha, cybersecurity, trading, gaming, tools, resources, projects">
+<meta name="author" content="Sandaru Gayantha">
+<meta property="og:title" content="NeoLink — Projects, Tools & Resources">
+<meta property="og:description" content="Personal hub of projects, learning resources, and useful websites by Sandaru Gayantha.">
+<title>NeoLink — Projects, Tools & Resources</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #020408;
+  --bg2: #060c14;
+  --bg3: #0a1220;
+  --blue: #00f0ff;
+  --red: #ff003c;
+  --blue-dim: rgba(0,240,255,0.12);
+  --red-dim: rgba(255,0,60,0.12);
+  --glass: rgba(10,20,40,0.6);
+  --glass2: rgba(0,240,255,0.04);
+  --text: #c8e0f0;
+  --text-dim: #5a7a9a;
+  --border: rgba(0,240,255,0.18);
+  --border-red: rgba(255,0,60,0.2);
+  --glow-blue: 0 0 8px rgba(0,240,255,0.6), 0 0 20px rgba(0,240,255,0.3);
+  --glow-red: 0 0 8px rgba(255,0,60,0.6), 0 0 20px rgba(255,0,60,0.3);
+  --font-head: 'Orbitron', monospace;
+  --font-body: 'Rajdhani', sans-serif;
+  --font-mono: 'Share Tech Mono', monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.6;
+  overflow-x: hidden;
+  cursor: default;
+}
+
+/* ═══ SCROLLBAR ═══ */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg2); }
+::-webkit-scrollbar-thumb { background: var(--blue); border-radius: 3px; }
+
+/* ═══ LOADING SCREEN ═══ */
+#loader {
+  position: fixed; inset: 0;
+  background: var(--bg);
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+  transition: opacity 0.6s ease, visibility 0.6s;
+}
+#loader.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+
+.loader-logo {
+  font-family: var(--font-head);
+  font-size: clamp(2rem, 6vw, 4rem);
+  font-weight: 900;
+  color: var(--blue);
+  text-shadow: var(--glow-blue);
+  letter-spacing: 0.15em;
+  animation: neonFlicker 2s infinite;
+}
+.loader-logo span { color: var(--red); text-shadow: var(--glow-red); }
+
+.loader-bar-wrap {
+  width: min(340px, 80vw);
+  height: 3px;
+  background: rgba(0,240,255,0.1);
+  border-radius: 2px;
+  overflow: hidden;
+  position: relative;
+}
+.loader-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--blue), var(--red));
+  box-shadow: var(--glow-blue);
+  border-radius: 2px;
+  width: 0%;
+  transition: width 0.05s linear;
+}
+.loader-pct {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--blue);
+  letter-spacing: 0.2em;
+}
+
+/* ═══ CANVAS BACKGROUND ═══ */
+#bgCanvas {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.35;
+}
+
+/* ═══ NAVBAR ═══ */
+#navbar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 1000;
+  padding: 18px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(2,4,8,0.8);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+  transition: padding 0.3s ease, background 0.3s;
+}
+#navbar.shrunk {
+  padding: 10px 32px;
+  background: rgba(2,4,8,0.95);
+}
+.nav-logo {
+  font-family: var(--font-head);
+  font-size: 1.3rem;
+  font-weight: 900;
+  color: var(--blue);
+  text-shadow: var(--glow-blue);
+  text-decoration: none;
+  letter-spacing: 0.1em;
+}
+.nav-logo span { color: var(--red); text-shadow: var(--glow-red); }
+
+.nav-links {
+  display: flex;
+  gap: 4px;
+  list-style: none;
+  align-items: center;
+}
+.nav-links a {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-dim);
+  text-decoration: none;
+  padding: 6px 10px;
+  border-radius: 4px;
+  transition: color 0.2s, background 0.2s;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.nav-links a:hover, .nav-links a.active {
+  color: var(--blue);
+  background: var(--blue-dim);
+  text-shadow: var(--glow-blue);
+}
+
+/* Global search */
+.nav-search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.nav-search {
+  background: var(--blue-dim);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 6px 14px 6px 32px;
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  width: 180px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s, width 0.3s;
+}
+.nav-search:focus {
+  border-color: var(--blue);
+  box-shadow: var(--glow-blue);
+  width: 220px;
+}
+.nav-search::placeholder { color: var(--text-dim); }
+.nav-search-icon {
+  position: absolute;
+  left: 10px;
+  color: var(--blue);
+  font-size: 0.8rem;
+  pointer-events: none;
+}
+
+/* Hamburger */
+.hamburger {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  cursor: pointer;
+  padding: 4px;
+  background: none; border: none;
+}
+.hamburger span {
+  display: block; width: 24px; height: 2px;
+  background: var(--blue);
+  border-radius: 2px;
+  transition: all 0.3s;
+  box-shadow: var(--glow-blue);
+}
+.hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.hamburger.open span:nth-child(2) { opacity: 0; }
+.hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+.mobile-menu {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(2,4,8,0.97);
+  z-index: 999;
+  padding-top: 80px;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.mobile-menu.open { display: flex; }
+.mobile-menu a {
+  font-family: var(--font-head);
+  font-size: 1.1rem;
+  color: var(--text-dim);
+  text-decoration: none;
+  padding: 14px 40px;
+  width: 100%;
+  text-align: center;
+  border-bottom: 1px solid var(--border);
+  letter-spacing: 0.12em;
+  transition: color 0.2s, background 0.2s;
+}
+.mobile-menu a:hover { color: var(--blue); background: var(--blue-dim); }
+
+/* ═══ SECTIONS WRAPPER ═══ */
+main { position: relative; z-index: 1; }
+
+section {
+  padding: 90px 32px 60px;
+  max-width: 1300px;
+  margin: 0 auto;
+}
+
+.section-title {
+  font-family: var(--font-head);
+  font-size: clamp(1.4rem, 3vw, 2rem);
+  font-weight: 700;
+  color: var(--blue);
+  text-shadow: var(--glow-blue);
+  margin-bottom: 12px;
+  letter-spacing: 0.1em;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.section-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--blue), transparent);
+  opacity: 0.4;
+}
+.section-intro {
+  color: var(--text-dim);
+  font-size: 1rem;
+  margin-bottom: 32px;
+  max-width: 700px;
+  font-style: italic;
+}
+
+/* ═══ HERO ═══ */
+#home {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  position: relative;
+  padding: 0 24px;
+  overflow: hidden;
+}
+
+/* Scanline overlay */
+#home::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.03) 2px, rgba(0,0,0,0.03) 4px);
+  pointer-events: none;
+  animation: scanlineMove 8s linear infinite;
+  z-index: 0;
+}
+
+@keyframes scanlineMove {
+  0% { background-position: 0 0; }
+  100% { background-position: 0 100vh; }
+}
+
+.hero-content { position: relative; z-index: 2; }
+
+.hero-title {
+  font-family: var(--font-head);
+  font-size: clamp(3rem, 10vw, 7rem);
+  font-weight: 900;
+  color: var(--blue);
+  text-shadow: var(--glow-blue);
+  letter-spacing: 0.12em;
+  margin-bottom: 16px;
+  animation: glitchText 4s infinite;
+  position: relative;
+}
+.hero-title::before, .hero-title::after {
+  content: attr(data-text);
+  position: absolute; top: 0; left: 0; right: 0;
+}
+.hero-title::before {
+  color: var(--red);
+  text-shadow: var(--glow-red);
+  animation: glitchBefore 4s infinite;
+  clip-path: polygon(0 30%, 100% 30%, 100% 50%, 0 50%);
+}
+.hero-title::after {
+  color: var(--blue);
+  animation: glitchAfter 4s infinite;
+  clip-path: polygon(0 65%, 100% 65%, 100% 80%, 0 80%);
+  opacity: 0.7;
+}
+
+@keyframes glitchText {
+  0%, 90%, 100% { transform: none; }
+  92% { transform: skewX(-2deg) translateX(3px); }
+  94% { transform: skewX(1deg) translateX(-3px); }
+  96% { transform: none; }
+}
+@keyframes glitchBefore {
+  0%, 90%, 100% { transform: none; opacity: 0; }
+  92% { transform: translateX(-4px); opacity: 0.7; }
+  96% { transform: none; opacity: 0; }
+}
+@keyframes glitchAfter {
+  0%, 88%, 100% { transform: none; opacity: 0; }
+  90% { transform: translateX(4px); opacity: 0.6; }
+  94% { transform: none; opacity: 0; }
+}
+
+.hero-subtitle {
+  font-family: var(--font-body);
+  font-size: clamp(0.95rem, 2.5vw, 1.25rem);
+  color: var(--text-dim);
+  margin-bottom: 40px;
+  max-width: 560px;
+  margin-left: auto; margin-right: auto;
+  letter-spacing: 0.04em;
+}
+
+.hero-socials {
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 40px;
+}
+.social-btn {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  padding: 9px 18px;
+  border-radius: 4px;
+  text-decoration: none;
+  border: 1px solid var(--border);
+  color: var(--blue);
+  background: var(--blue-dim);
+  transition: all 0.25s;
+  letter-spacing: 0.1em;
+  display: flex; align-items: center; gap: 6px;
+}
+.social-btn:hover {
+  border-color: var(--blue);
+  box-shadow: var(--glow-blue);
+  background: rgba(0,240,255,0.18);
+  transform: translateY(-2px);
+}
+.social-btn.coming-soon {
+  color: var(--text-dim);
+  border-color: rgba(255,255,255,0.08);
+  background: rgba(255,255,255,0.02);
+  cursor: default;
+}
+.social-btn.coming-soon:hover {
+  box-shadow: none; transform: none;
+  background: rgba(255,255,255,0.04);
+  border-color: rgba(255,255,255,0.12);
+}
+
+.hero-ctas {
+  display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;
+}
+.btn-primary {
+  font-family: var(--font-head);
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 13px 28px;
+  border-radius: 4px;
+  text-decoration: none;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition: all 0.25s;
+  cursor: pointer;
+  display: inline-block;
+  border: none;
+}
+.btn-blue {
+  background: var(--blue);
+  color: #000;
+  box-shadow: var(--glow-blue);
+}
+.btn-blue:hover {
+  background: #33f5ff;
+  box-shadow: 0 0 18px rgba(0,240,255,0.8), 0 0 40px rgba(0,240,255,0.4);
+  transform: translateY(-2px);
+}
+.btn-red {
+  background: transparent;
+  color: var(--red);
+  border: 1px solid var(--red);
+  box-shadow: var(--glow-red);
+}
+.btn-red:hover {
+  background: var(--red-dim);
+  box-shadow: 0 0 18px rgba(255,0,60,0.8), 0 0 40px rgba(255,0,60,0.4);
+  transform: translateY(-2px);
+}
+
+/* ═══ GLASS CARDS ═══ */
+.glass-card {
+  background: var(--glass);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 28px;
+  backdrop-filter: blur(16px);
+  transition: border-color 0.3s, box-shadow 0.3s, transform 0.3s;
+  animation: fadeInUp 0.6s ease both;
+}
+.glass-card:hover {
+  border-color: var(--blue);
+  box-shadow: var(--glow-blue), inset 0 0 30px rgba(0,240,255,0.03);
+  transform: translateY(-3px);
+}
+
+/* ═══ ABOUT ═══ */
+.about-card {
+  max-width: 680px;
+}
+.about-name {
+  font-family: var(--font-head);
+  font-size: 1.5rem;
+  color: var(--blue);
+  text-shadow: var(--glow-blue);
+  margin-bottom: 14px;
+  letter-spacing: 0.08em;
+}
+.about-text {
+  color: var(--text);
+  font-size: 1.05rem;
+  margin-bottom: 22px;
+  line-height: 1.7;
+}
+.about-contacts {
+  display: flex; flex-direction: column; gap: 8px;
+}
+.about-contact-item {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--text-dim);
+  display: flex; align-items: center; gap: 10px;
+}
+.about-contact-item a {
+  color: var(--blue);
+  text-decoration: none;
+  transition: text-shadow 0.2s;
+}
+.about-contact-item a:hover { text-shadow: var(--glow-blue); }
+
+/* ═══ FEATURED PROJECT ═══ */
+.featured-card {
+  max-width: 900px;
+  position: relative;
+  overflow: hidden;
+}
+.featured-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, var(--blue), var(--red));
+  box-shadow: 0 0 14px rgba(0,240,255,0.6);
+}
+.featured-tag {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--red);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.featured-title {
+  font-family: var(--font-head);
+  font-size: clamp(1.2rem, 3vw, 1.8rem);
+  color: var(--blue);
+  text-shadow: var(--glow-blue);
+  margin-bottom: 12px;
+  font-weight: 700;
+}
+.featured-desc {
+  color: var(--text);
+  font-size: 1rem;
+  margin-bottom: 20px;
+  max-width: 600px;
+  line-height: 1.7;
+}
+.project-preview {
+  width: 100%;
+  height: 180px;
+  background: linear-gradient(135deg, rgba(0,240,255,0.06), rgba(255,0,60,0.06));
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-bottom: 20px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  letter-spacing: 0.15em;
+  position: relative;
+  overflow: hidden;
+}
+.project-preview::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(0,240,255,0.02) 10px, rgba(0,240,255,0.02) 11px);
+}
+
+/* ═══ SEARCH + FILTERS ═══ */
+.section-controls {
+  display: flex; flex-wrap: wrap; gap: 12px;
+  align-items: center; margin-bottom: 28px;
+}
+.local-search {
+  background: var(--blue-dim);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 8px 16px 8px 36px;
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  min-width: 200px;
+  position: relative;
+}
+.local-search:focus { border-color: var(--blue); box-shadow: var(--glow-blue); }
+.local-search::placeholder { color: var(--text-dim); }
+.search-wrap { position: relative; display: inline-flex; align-items: center; }
+.search-wrap .search-ico { position: absolute; left: 12px; color: var(--blue); font-size: 0.8rem; pointer-events: none; }
+
+.filter-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.filter-btn {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  padding: 6px 14px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-dim);
+  cursor: pointer;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: all 0.2s;
+}
+.filter-btn:hover, .filter-btn.active {
+  border-color: var(--blue);
+  color: var(--blue);
+  background: var(--blue-dim);
+  box-shadow: var(--glow-blue);
+}
+
+/* ═══ CARD GRID ═══ */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 18px;
+}
+.link-card {
+  background: var(--glass);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px;
+  backdrop-filter: blur(12px);
+  transition: all 0.3s;
+  animation: fadeInUp 0.5s ease both;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.link-card::before {
+  content: '';
+  position: absolute; bottom: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, var(--blue), var(--red));
+  transform: scaleX(0);
+  transition: transform 0.3s;
+  transform-origin: left;
+}
+.link-card:hover { border-color: rgba(0,240,255,0.5); transform: translateY(-4px); box-shadow: var(--glow-blue); }
+.link-card:hover::before { transform: scaleX(1); }
+.link-card.hidden { display: none; }
+
+.card-cat {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  color: var(--red);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.card-name {
+  font-family: var(--font-head);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--blue);
+  letter-spacing: 0.05em;
+}
+.card-desc {
+  font-size: 0.88rem;
+  color: var(--text-dim);
+  line-height: 1.5;
+  flex: 1;
+}
+.card-link {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--blue);
+  text-decoration: none;
+  display: inline-flex; align-items: center; gap: 5px;
+  transition: text-shadow 0.2s;
+  align-self: flex-start;
+}
+.card-link:hover { text-shadow: var(--glow-blue); }
+.card-link::after { content: '↗'; font-size: 0.7rem; }
+
+/* ═══ CYBER ROADMAP ═══ */
+.roadmap-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 14px;
+  margin-bottom: 40px;
+}
+.roadmap-step {
+  background: var(--glass);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 18px;
+  backdrop-filter: blur(12px);
+  transition: all 0.3s;
+  display: flex; gap: 12px; align-items: flex-start;
+  animation: fadeInUp 0.5s ease both;
+}
+.roadmap-step:hover { border-color: var(--blue); box-shadow: var(--glow-blue); transform: translateY(-2px); }
+.step-num {
+  font-family: var(--font-head);
+  font-size: 1.4rem;
+  font-weight: 900;
+  color: var(--blue);
+  text-shadow: var(--glow-blue);
+  line-height: 1;
+  min-width: 30px;
+}
+.step-text {
+  font-size: 0.88rem;
+  color: var(--text);
+  line-height: 1.5;
+}
+
+.subsection-title {
+  font-family: var(--font-head);
+  font-size: 1.1rem;
+  color: var(--red);
+  text-shadow: var(--glow-red);
+  letter-spacing: 0.1em;
+  margin: 36px 0 16px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-red);
+}
+
+/* ═══ TRADING LEARN CARDS ═══ */
+.learn-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+  margin-bottom: 36px;
+}
+.learn-card {
+  background: var(--glass);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 22px;
+  backdrop-filter: blur(12px);
+  transition: all 0.3s;
+  animation: fadeInUp 0.5s ease both;
+}
+.learn-card:hover { border-color: var(--blue); box-shadow: var(--glow-blue); }
+.learn-icon {
+  font-size: 1.6rem;
+  margin-bottom: 8px;
+  display: block;
+}
+.learn-title {
+  font-family: var(--font-head);
+  font-size: 0.9rem;
+  color: var(--blue);
+  text-shadow: var(--glow-blue);
+  margin-bottom: 8px;
+  letter-spacing: 0.06em;
+}
+.learn-body { font-size: 0.9rem; color: var(--text-dim); line-height: 1.6; }
+
+/* ═══ CONTACT ═══ */
+.contact-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+}
+@media (max-width: 700px) { .contact-grid { grid-template-columns: 1fr; } }
+
+.contact-info-title {
+  font-family: var(--font-head);
+  font-size: 1.2rem;
+  color: var(--blue);
+  text-shadow: var(--glow-blue);
+  margin-bottom: 18px;
+  letter-spacing: 0.08em;
+}
+.contact-item {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--text-dim);
+  margin-bottom: 10px;
+  display: flex; align-items: center; gap: 10px;
+}
+.contact-item a { color: var(--blue); text-decoration: none; transition: text-shadow 0.2s; }
+.contact-item a:hover { text-shadow: var(--glow-blue); }
+
+.contact-socials { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
+
+/* Form */
+.contact-form { display: flex; flex-direction: column; gap: 14px; }
+.form-input, .form-textarea {
+  background: var(--blue-dim);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 11px 14px;
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  resize: none;
+}
+.form-input:focus, .form-textarea:focus {
+  border-color: var(--blue);
+  box-shadow: var(--glow-blue);
+}
+.form-input::placeholder, .form-textarea::placeholder { color: var(--text-dim); }
+.form-textarea { min-height: 120px; }
+.form-submit {
+  font-family: var(--font-head);
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 12px 28px;
+  background: var(--blue);
+  color: #000;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  box-shadow: var(--glow-blue);
+  transition: all 0.25s;
+  align-self: flex-start;
+}
+.form-submit:hover {
+  background: #33f5ff;
+  box-shadow: 0 0 22px rgba(0,240,255,0.9);
+  transform: translateY(-2px);
+}
+
+/* ═══ FOOTER ═══ */
+footer {
+  text-align: center;
+  padding: 30px 20px;
+  border-top: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  position: relative; z-index: 1;
+}
+footer span {
+  color: var(--blue);
+  text-shadow: var(--glow-blue);
+  animation: glowPulse 2.5s infinite alternate;
+}
+footer a { color: var(--blue); text-decoration: none; }
+footer a:hover { text-shadow: var(--glow-blue); }
+
+/* ═══ BACK TO TOP ═══ */
+#backTop {
+  position: fixed;
+  bottom: 28px; right: 28px;
+  width: 44px; height: 44px;
+  background: var(--blue);
+  border: none; border-radius: 6px;
+  color: #000; font-size: 1.1rem;
+  cursor: pointer;
+  box-shadow: var(--glow-blue);
+  z-index: 800;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.3s, transform 0.3s;
+  display: flex; align-items: center; justify-content: center;
+}
+#backTop.visible { opacity: 1; pointer-events: all; }
+#backTop:hover { transform: translateY(-3px); }
+
+/* ═══ ANIMATIONS ═══ */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes glowPulse {
+  from { text-shadow: 0 0 6px rgba(0,240,255,0.5); }
+  to { text-shadow: 0 0 18px rgba(0,240,255,0.9), 0 0 36px rgba(0,240,255,0.4); }
+}
+@keyframes neonFlicker {
+  0%, 100% { opacity: 1; }
+  92% { opacity: 1; }
+  93% { opacity: 0.6; }
+  94% { opacity: 1; }
+  97% { opacity: 0.8; }
+  98% { opacity: 1; }
+}
+
+/* Scroll reveal */
+.reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.7s ease, transform 0.7s ease; }
+.reveal.visible { opacity: 1; transform: none; }
+
+/* ═══ RESPONSIVE ═══ */
+@media (max-width: 900px) {
+  .nav-links, .nav-search-wrap { display: none; }
+  .hamburger { display: flex; }
+  section { padding: 80px 20px 50px; }
+  .contact-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .card-grid { grid-template-columns: 1fr; }
+  .roadmap-grid { grid-template-columns: 1fr 1fr; }
+  .learn-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 400px) {
+  .roadmap-grid { grid-template-columns: 1fr; }
+}
+
+/* ═══ NO RESULTS ═══ */
+.no-results {
+  grid-column: 1/-1;
+  text-align: center;
+  padding: 48px;
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  letter-spacing: 0.1em;
+  display: none;
+}
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-logo">Neo<span>Link</span></div>
+  <div>
+    <div style="font-family:var(--font-mono);font-size:0.7rem;color:var(--text-dim);letter-spacing:0.2em;margin-bottom:12px;text-align:center;" id="loaderMsg">INITIALIZING SYSTEM...</div>
+    <div class="loader-bar-wrap"><div class="loader-bar" id="loaderBar"></div></div>
+  </div>
+  <div class="loader-pct" id="loaderPct">0%</div>
+</div>
+
+<!-- PARTICLE BG -->
+<canvas id="bgCanvas"></canvas>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <a href="#home" class="nav-logo">Neo<span>Link</span></a>
+  <ul class="nav-links">
+    <li><a href="#home">Home</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#tools">Tools</a></li>
+    <li><a href="#movies">Movies</a></li>
+    <li><a href="#mods">Mods</a></li>
+    <li><a href="#cyber">Cyber</a></li>
+    <li><a href="#trading">Trading</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <div class="nav-search-wrap">
+    <span class="nav-search-icon">⌕</span>
+    <input type="text" class="nav-search" id="globalSearch" placeholder="Search all...">
+  </div>
+  <button class="hamburger" id="hamburger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#home" onclick="closeMobile()">Home</a>
+  <a href="#about" onclick="closeMobile()">About</a>
+  <a href="#projects" onclick="closeMobile()">Projects</a>
+  <a href="#tools" onclick="closeMobile()">Tools</a>
+  <a href="#movies" onclick="closeMobile()">Movies</a>
+  <a href="#mods" onclick="closeMobile()">Mods</a>
+  <a href="#cyber" onclick="closeMobile()">Cyber</a>
+  <a href="#trading" onclick="closeMobile()">Trading</a>
+  <a href="#contact" onclick="closeMobile()">Contact</a>
+</div>
+
+<!-- MAIN -->
+<main>
+
+<!-- ═══ HERO ═══ -->
+<section id="home">
+  <div class="hero-content">
+    <h1 class="hero-title" data-text="NeoLink">NeoLink</h1>
+    <p class="hero-subtitle">Personal Projects, Learning Resources &amp; Useful Websites</p>
+    <div class="hero-socials">
+      <a href="https://github.com/sadu5615" class="social-btn" target="_blank" rel="noopener noreferrer">⌬ GitHub</a>
+      <a href="mailto:sandarugayantha0@gmail.com" class="social-btn">✉ Email</a>
+      <a href="https://wa.me/+94740557849" class="social-btn">✉ Whatsapp</a>
+    </div>
+    <div class="hero-ctas">
+      <a href="#tools" class="btn-primary btn-blue">Explore Tools</a>
+      <a href="#projects" class="btn-primary btn-red">My Projects</a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ ABOUT ═══ -->
+<section id="about">
+  <div class="section-title">About</div>
+  <div class="glass-card about-card reveal">
+    <div class="about-name">Sandaru Gayantha</div>
+    <p class="about-text">A student and creator interested in technology, cybersecurity, trading, gaming, and useful online tools. NeoLink is my personal hub of resources, projects, and tools I use and recommend.</p>
+    <div class="about-contacts">
+      <div class="about-contact-item">📧 <a href="mailto:sandarugayantha0@gmail.com">sandarugayantha0@gmail.com</a></div>
+      <div class="about-contact-item">🐙 <a href="https://github.com/sadu5615" target="_blank" rel="noopener noreferrer">github.com/sadu5615</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FEATURED PROJECT ═══ -->
+<section id="projects">
+  <div class="section-title">Featured Project</div>
+  <div class="glass-card featured-card reveal">
+    <div class="featured-tag">★ Featured</div>
+    <div class="featured-title">Fire Crown — Free Fire Top-Up Website</div>
+    <p class="featured-desc">Fire Crown is my gaming top-up project built for Free Fire players to purchase diamonds easily. Features a stylish gaming UI and simple payment options.</p>
+    <div class="project-preview">[ FIRECROWN — PREVIEW AREA ]</div>
+    <a href="https://sadu5615.github.io/firecrown43/" class="btn-primary btn-blue" target="_blank" rel="noopener noreferrer">Visit Project ↗</a>
+  </div>
+</section>
+
+<!-- ═══ TOOLS ═══ -->
+<section id="tools">
+  <div class="section-title">Useful Tools</div>
+  <div class="section-controls">
+    <div class="search-wrap">
+      <span class="search-ico">⌕</span>
+      <input type="text" class="local-search" placeholder="Search tools..." data-target="tools-grid">
+    </div>
+    <div class="filter-btns" data-target="tools-grid" data-attr="data-cat">
+      <button class="filter-btn active" data-filter="all">All</button>
+      <button class="filter-btn" data-filter="Downloader">Downloader</button>
+      <button class="filter-btn" data-filter="Security">Security</button>
+      <button class="filter-btn" data-filter="Entertainment">Entertainment</button>
+      <button class="filter-btn" data-filter="Info">Info</button>
+    </div>
+  </div>
+  <div class="card-grid" id="tools-grid">
+    <div class="link-card reveal" data-cat="Downloader" data-name="SaveFrom.net" data-desc="Download videos from YouTube and other platforms">
+      <div class="card-cat">Downloader</div><div class="card-name">SaveFrom.net</div>
+      <div class="card-desc">Download videos from YouTube and other platforms</div>
+      <a href="https://savefrom.net" class="card-link" target="_blank" rel="noopener noreferrer">savefrom.net</a>
+    </div>
+    <div class="link-card reveal" data-cat="Downloader" data-name="SnapSave" data-desc="Download Facebook and Instagram videos and reels">
+      <div class="card-cat">Downloader</div><div class="card-name">SnapSave</div>
+      <div class="card-desc">Download Facebook and Instagram videos and reels</div>
+      <a href="https://snapsave.app" class="card-link" target="_blank" rel="noopener noreferrer">snapsave.app</a>
+    </div>
+    <div class="link-card reveal" data-cat="Downloader" data-name="Y2Mate" data-desc="Fast YouTube video and MP3 downloader">
+      <div class="card-cat">Downloader</div><div class="card-name">Y2Mate</div>
+      <div class="card-desc">Fast YouTube video and MP3 downloader</div>
+      <a href="https://www.y2mate.com" class="card-link" target="_blank" rel="noopener noreferrer">y2mate.com</a>
+    </div>
+    <div class="link-card reveal" data-cat="Downloader" data-name="SSYouTube" data-desc="Quick YouTube video saver tool">
+      <div class="card-cat">Downloader</div><div class="card-name">SSYouTube</div>
+      <div class="card-desc">Quick YouTube video saver tool</div>
+      <a href="https://ssyoutube.com" class="card-link" target="_blank" rel="noopener noreferrer">ssyoutube.com</a>
+    </div>
+    <div class="link-card reveal" data-cat="Security" data-name="VirusTotal" data-desc="Scan files and URLs for viruses and malware">
+      <div class="card-cat">Security</div><div class="card-name">VirusTotal</div>
+      <div class="card-desc">Scan files and URLs for viruses and malware</div>
+      <a href="https://www.virustotal.com" class="card-link" target="_blank" rel="noopener noreferrer">virustotal.com</a>
+    </div>
+    <div class="link-card reveal" data-cat="Security" data-name="Have I Been Pwned" data-desc="Check if your email appeared in a data breach">
+      <div class="card-cat">Security</div><div class="card-name">Have I Been Pwned</div>
+      <div class="card-desc">Check if your email appeared in a data breach</div>
+      <a href="https://haveibeenpwned.com" class="card-link" target="_blank" rel="noopener noreferrer">haveibeenpwned.com</a>
+    </div>
+    <div class="link-card reveal" data-cat="Security" data-name="Shodan" data-desc="Search engine for internet-connected devices">
+      <div class="card-cat">Security</div><div class="card-name">Shodan</div>
+      <div class="card-desc">Search engine for internet-connected devices</div>
+      <a href="https://www.shodan.io" class="card-link" target="_blank" rel="noopener noreferrer">shodan.io</a>
+    </div>
+    <div class="link-card reveal" data-cat="Security" data-name="Temp Mail" data-desc="Generate a disposable temporary email address">
+      <div class="card-cat">Security</div><div class="card-name">Temp Mail</div>
+      <div class="card-desc">Generate a disposable temporary email address</div>
+      <a href="https://temp-mail.org" class="card-link" target="_blank" rel="noopener noreferrer">temp-mail.org</a>
+    </div>
+    <div class="link-card reveal" data-cat="Entertainment" data-name="IMDb" data-desc="Ratings, reviews, and info on movies and TV">
+      <div class="card-cat">Entertainment</div><div class="card-name">IMDb</div>
+      <div class="card-desc">Ratings, reviews, and info on movies and TV</div>
+      <a href="https://www.imdb.com" class="card-link" target="_blank" rel="noopener noreferrer">imdb.com</a>
+    </div>
+    <div class="link-card reveal" data-cat="Entertainment" data-name="Letterboxd" data-desc="Social film diary and movie rating platform">
+      <div class="card-cat">Entertainment</div><div class="card-name">Letterboxd</div>
+      <div class="card-desc">Social film diary and movie rating platform</div>
+      <a href="https://letterboxd.com" class="card-link" target="_blank" rel="noopener noreferrer">letterboxd.com</a>
+    </div>
+    <div class="link-card reveal" data-cat="Entertainment" data-name="Rotten Tomatoes" data-desc="Movie and TV show critic and audience ratings">
+      <div class="card-cat">Entertainment</div><div class="card-name">Rotten Tomatoes</div>
+      <div class="card-desc">Movie and TV show critic and audience ratings</div>
+      <a href="https://www.rottentomatoes.com" class="card-link" target="_blank" rel="noopener noreferrer">rottentomatoes.com</a>
+    </div>
+    <div class="link-card reveal" data-cat="Info" data-name="Speedtest" data-desc="Test your internet connection speed">
+      <div class="card-cat">Info</div><div class="card-name">Speedtest</div>
+      <div class="card-desc">Test your internet connection speed</div>
+      <a href="https://www.speedtest.net" class="card-link" target="_blank" rel="noopener noreferrer">speedtest.net</a>
+    </div>
+    <div class="link-card reveal" data-cat="Info" data-name="WhatIsMyIP" data-desc="Find your public IP address and location info">
+      <div class="card-cat">Info</div><div class="card-name">WhatIsMyIP</div>
+      <div class="card-desc">Find your public IP address and location info</div>
+      <a href="https://www.whatismyip.com" class="card-link" target="_blank" rel="noopener noreferrer">whatismyip.com</a>
+    </div>
+    <div class="link-card reveal" data-cat="Info" data-name="Archive.org" data-desc="Internet archive — access old websites and media">
+      <div class="card-cat">Info</div><div class="card-name">Archive.org</div>
+      <div class="card-desc">Internet archive — access old websites and media</div>
+      <a href="https://archive.org" class="card-link" target="_blank" rel="noopener noreferrer">archive.org</a>
+    </div>
+    <div class="link-card reveal" data-cat="Info" data-name="Pastebin" data-desc="Store and share text snippets online">
+      <div class="card-cat">Info</div><div class="card-name">Pastebin</div>
+      <div class="card-desc">Store and share text snippets online</div>
+      <a href="https://pastebin.com" class="card-link" target="_blank" rel="noopener noreferrer">pastebin.com</a>
+    </div>
+    <div class="no-results" id="tools-grid-no">No results found</div>
+  </div>
+</section>
+
+<!-- ═══ MOVIES ═══ -->
+<section id="movies">
+  <div class="section-title">Movies &amp; Streaming</div>
+  <div class="section-controls">
+    <div class="search-wrap">
+      <span class="search-ico">⌕</span>
+      <input type="text" class="local-search" placeholder="Search streaming..." data-target="movies-grid">
+    </div>
+    <div class="filter-btns" data-target="movies-grid" data-attr="data-cat">
+      <button class="filter-btn active" data-filter="all">All</button>
+      <button class="filter-btn" data-filter="Free">Free</button>
+      <button class="filter-btn" data-filter="Premium">Premium</button>
+      <button class="filter-btn" data-filter="Anime">Anime</button>
+    </div>
+  </div>
+  <div class="card-grid" id="movies-grid">
+    <div class="link-card reveal" data-cat="Free" data-name="Cinesubz" data-desc="Sinhala subtitled movies and TV shows">
+      <div class="card-cat">Free</div><div class="card-name">Cinesubz</div>
+      <div class="card-desc">Sinhala subtitled movies and TV shows</div>
+      <a href="https://cinesubz.org" class="card-link" target="_blank" rel="noopener noreferrer">cinesubz.org</a>
+    </div>
+    <div class="link-card reveal" data-cat="Free" data-name="Baiscope" data-desc="Sinhala dubbed and subtitled content">
+      <div class="card-cat">Free</div><div class="card-name">Baiscope</div>
+      <div class="card-desc">Sinhala dubbed and subtitled content</div>
+      <a href="https://baiscope.lk" class="card-link" target="_blank" rel="noopener noreferrer">baiscope.lk</a>
+    </div>
+    <div class="link-card reveal" data-cat="Free" data-name="BaiscopeLK" data-desc="Mirror for Sinhala movie streaming site">
+      <div class="card-cat">Free</div><div class="card-name">BaiscopeLK</div>
+      <div class="card-desc">Mirror for Sinhala movie streaming site</div>
+      <a href="https://baiscope.cx" class="card-link" target="_blank" rel="noopener noreferrer">baiscope.cx</a>
+    </div>
+    <div class="link-card reveal" data-cat="Anime" data-name="Zoro.to" data-desc="Free anime streaming with subtitles">
+      <div class="card-cat">Anime</div><div class="card-name">Zoro.to</div>
+      <div class="card-desc">Free anime streaming with subtitles</div>
+      <a href="https://zoro.to" class="card-link" target="_blank" rel="noopener noreferrer">zoro.to</a>
+    </div>
+    <div class="link-card reveal" data-cat="Free" data-name="MX Player" data-desc="Free streaming platform with movies and shows">
+      <div class="card-cat">Free</div><div class="card-name">MX Player</div>
+      <div class="card-desc">Free streaming platform with movies and shows</div>
+      <a href="https://www.mxplayer.in" class="card-link" target="_blank" rel="noopener noreferrer">mxplayer.in</a>
+    </div>
+    <div class="link-card reveal" data-cat="Free" data-name="Tubi" data-desc="Completely free ad-supported streaming">
+      <div class="card-cat">Free</div><div class="card-name">Tubi</div>
+      <div class="card-desc">Completely free ad-supported streaming</div>
+      <a href="https://tubitv.com" class="card-link" target="_blank" rel="noopener noreferrer">tubitv.com</a>
+    </div>
+    <div class="link-card reveal" data-cat="Free" data-name="Pluto TV" data-desc="Free live TV and on-demand streaming">
+      <div class="card-cat">Free</div><div class="card-name">Pluto TV</div>
+      <div class="card-desc">Free live TV and on-demand streaming</div>
+      <a href="https://pluto.tv" class="card-link" target="_blank" rel="noopener noreferrer">pluto.tv</a>
+    </div>
+    <div class="link-card reveal" data-cat="Premium" data-name="Netflix" data-desc="World's largest streaming service">
+      <div class="card-cat">Premium</div><div class="card-name">Netflix</div>
+      <div class="card-desc">World's largest streaming service</div>
+      <a href="https://www.netflix.com" class="card-link" target="_blank" rel="noopener noreferrer">netflix.com</a>
+    </div>
+    <div class="link-card reveal" data-cat="Premium" data-name="Prime Video" data-desc="Amazon's premium streaming platform">
+      <div class="card-cat">Premium</div><div class="card-name">Prime Video</div>
+      <div class="card-desc">Amazon's premium streaming platform</div>
+      <a href="https://www.primevideo.com" class="card-link" target="_blank" rel="noopener noreferrer">primevideo.com</a>
+    </div>
+    <div class="link-card reveal" data-cat="Premium" data-name="Disney+" data-desc="Disney, Marvel, Star Wars and more">
+      <div class="card-cat">Premium</div><div class="card-name">Disney+</div>
+      <div class="card-desc">Disney, Marvel, Star Wars and more</div>
+      <a href="https://www.disneyplus.com" class="card-link" target="_blank" rel="noopener noreferrer">disneyplus.com</a>
+    </div>
+    <div class="link-card reveal" data-cat="Anime" data-name="Crunchyroll" data-desc="Official licensed anime streaming platform">
+      <div class="card-cat">Anime</div><div class="card-name">Crunchyroll</div>
+      <div class="card-desc">Official licensed anime streaming platform</div>
+      <a href="https://www.crunchyroll.com" class="card-link" target="_blank" rel="noopener noreferrer">crunchyroll.com</a>
+    </div>
+    <div class="link-card reveal" data-cat="Premium" data-name="Peacock" data-desc="NBC's streaming platform with live sports">
+      <div class="card-cat">Premium</div><div class="card-name">Peacock</div>
+      <div class="card-desc">NBC's streaming platform with live sports</div>
+      <a href="https://www.peacocktv.com" class="card-link" target="_blank" rel="noopener noreferrer">peacocktv.com</a>
+    </div>
+    <div class="no-results" id="movies-grid-no">No results found</div>
+  </div>
+</section>
+
+<!-- ═══ MODS ═══ -->
+<section id="mods">
+  <div class="section-title">Mods &amp; Game Downloads</div>
+  <div class="section-controls">
+    <div class="search-wrap">
+      <span class="search-ico">⌕</span>
+      <input type="text" class="local-search" placeholder="Search games & mods..." data-target="mods-grid">
+    </div>
+    <div class="filter-btns" data-target="mods-grid" data-attr="data-cat">
+      <button class="filter-btn active" data-filter="all">All</button>
+      <button class="filter-btn" data-filter="Android">Android</button>
+      <button class="filter-btn" data-filter="PC">PC</button>
+      <button class="filter-btn" data-filter="Mods">Mods</button>
+    </div>
+  </div>
+  <div class="card-grid" id="mods-grid">
+    <div class="link-card reveal" data-cat="Android" data-name="APKPure" data-desc="Safe APK downloads outside Google Play">
+      <div class="card-cat">Android</div><div class="card-name">APKPure</div>
+      <div class="card-desc">Safe APK downloads outside Google Play</div>
+      <a href="https://apkpure.com" class="card-link" target="_blank" rel="noopener noreferrer">apkpure.com</a>
+    </div>
+    <div class="link-card reveal" data-cat="Android" data-name="HappyMod" data-desc="Modded APKs and games for Android">
+      <div class="card-cat">Android</div><div class="card-name">HappyMod</div>
+      <div class="card-desc">Modded APKs and games for Android</div>
+      <a href="https://www.happymod.com" class="card-link" target="_blank" rel="noopener noreferrer">happymod.com</a>
+    </div>
+    <div class="link-card reveal" data-cat="Android" data-name="APKMirror" data-desc="Verified APK downloads from trusted developers">
+      <div class="card-cat">Android</div><div class="card-name">APKMirror</div>
+      <div class="card-desc">Verified APK downloads from trusted developers</div>
+      <a href="https://www.apkmirror.com" class="card-link" target="_blank" rel="noopener noreferrer">apkmirror.com</a>
+    </div>
+    <div class="link-card reveal" data-cat="Android" data-name="LiteAPKs" data-desc="Lightweight modded Android apps and games">
+      <div class="card-cat">Android</div><div class="card-name">LiteAPKs</div>
+      <div class="card-desc">Lightweight modded Android apps and games</div>
+      <a href="https://liteapks.com" class="card-link" target="_blank" rel="noopener noreferrer">liteapks.com</a>
+    </div>
+    <div class="link-card reveal" data-cat="Android" data-name="Aptoide" data-desc="Alternative Android app store">
+      <div class="card-cat">Android</div><div class="card-name">Aptoide</div>
+      <div class="card-desc">Alternative Android app store</div>
+      <a href="https://en.aptoide.com" class="card-link" target="_blank" rel="noopener noreferrer">aptoide.com</a>
+    </div>
+    <div class="link-card reveal" data-cat="Android" data-name="Uptodown" data-desc="Multi-platform app and game downloader">
+      <div class="card-cat">Android</div><div class="card-name">Uptodown</div>
+      <div class="card-desc">Multi-platform app and game downloader</div>
+      <a href="https://en.uptodown.com" class="card-link" target="_blank" rel="noopener noreferrer">uptodown.com</a>
+    </div>
+    <div class="link-card reveal" data-cat="Mods" data-name="Nexus Mods" data-desc="Largest PC game modding community">
+      <div class="card-cat">Mods</div><div class="card-name">Nexus Mods</div>
+      <div class="card-desc">Largest PC game modding community</div>
+      <a href="https://www.nexusmods.com" class="card-link" target="_blank" rel="noopener noreferrer">nexusmods.com</a>
+    </div>
+    <div class="link-card reveal" data-cat="Mods" data-name="CurseForge" data-desc="Mods for Minecraft, WoW, and many more">
+      <div class="card-cat">Mods</div><div class="card-name">CurseForge</div>
+      <div class="card-desc">Mods for Minecraft, WoW, and many more</div>
+      <a href="https://www.curseforge.com" class="card-link" target="_blank" rel="noopener noreferrer">curseforge.com</a>
+    </div>
+    <div class="link-card reveal" data-cat="Mods" data-name="Modrinth" data-desc="Open-source Minecraft mod platform">
+      <div class="card-cat">Mods</div><div class="card-name">Modrinth</div>
+      <div class="card-desc">Open-source Minecraft mod platform</div>
+      <a href="https://modrinth.com" class="card-link" target="_blank" rel="noopener noreferrer">modrinth.com</a>
+    </div>
+    <div class="link-card reveal" data-cat="Mods" data-name="GameBanana" data-desc="Mods for CS2, TF2, and many other games">
+      <div class="card-cat">Mods</div><div class="card-name">GameBanana</div>
+      <div class="card-desc">Mods for CS2, TF2, and many other games</div>
+      <a href="https://gamebanana.com" class="card-link" target="_blank" rel="noopener noreferrer">gamebanana.com</a>
+    </div>
+    <div class="link-card reveal" data-cat="PC" data-name="SteamUnlocked" data-desc="Free PC game downloads">
+      <div class="card-cat">PC</div><div class="card-name">SteamUnlocked</div>
+      <div class="card-desc">Free PC game downloads</div>
+      <a href="https://steamunlocked.net" class="card-link" target="_blank" rel="noopener noreferrer">steamunlocked.net</a>
+    </div>
+    <div class="link-card reveal" data-cat="PC" data-name="FitGirl Repacks" data-desc="Heavily compressed PC game repacks">
+      <div class="card-cat">PC</div><div class="card-name">FitGirl Repacks</div>
+      <div class="card-desc">Heavily compressed PC game repacks</div>
+      <a href="https://fitgirl-repacks.site" class="card-link" target="_blank" rel="noopener noreferrer">fitgirl-repacks.site</a>
+    </div>
+    <div class="link-card reveal" data-cat="PC" data-name="IGGGAMES" data-desc="Free PC game download site">
+      <div class="card-cat">PC</div><div class="card-name">IGGGAMES</div>
+      <div class="card-desc">Free PC game download site</div>
+      <a href="https://igg-games.com" class="card-link" target="_blank" rel="noopener noreferrer">igg-games.com</a>
+    </div>
+    <div class="link-card reveal" data-cat="PC" data-name="Ocean of Games" data-desc="Large PC game downloads collection">
+      <div class="card-cat">PC</div><div class="card-name">Ocean of Games</div>
+      <div class="card-desc">Large PC game downloads collection</div>
+      <a href="https://oceangames.net" class="card-link" target="_blank" rel="noopener noreferrer">oceangames.net</a>
+    </div>
+    <div class="no-results" id="mods-grid-no">No results found</div>
+  </div>
+</section>
+
+<!-- ═══ CYBER ═══ -->
+<section id="cyber">
+  <div class="section-title">Cyber Security Learning Hub</div>
+  <p class="section-intro">Learn ethical hacking, networking, and security — legally and responsibly. For educational purposes only.</p>
+
+  <!-- Roadmap -->
+  <div class="subsection-title">Learning Roadmap</div>
+  <div class="roadmap-grid">
+    <div class="roadmap-step reveal"><div class="step-num">01</div><div class="step-text">Learn Linux Basics</div></div>
+    <div class="roadmap-step reveal"><div class="step-num">02</div><div class="step-text">Understand Networking — TCP/IP, DNS, HTTP</div></div>
+    <div class="roadmap-step reveal"><div class="step-num">03</div><div class="step-text">Learn Python scripting basics</div></div>
+    <div class="roadmap-step reveal"><div class="step-num">04</div><div class="step-text">Try TryHackMe beginner paths</div></div>
+    <div class="roadmap-step reveal"><div class="step-num">05</div><div class="step-text">Learn Web Security — OWASP Top 10</div></div>
+    <div class="roadmap-step reveal"><div class="step-num">06</div><div class="step-text">Practice on Hack The Box</div></div>
+    <div class="roadmap-step reveal"><div class="step-num">07</div><div class="step-text">Earn certifications — CompTIA Security+, CEH</div></div>
+  </div>
+
+  <!-- Practice Platforms -->
+  <div class="subsection-title">Practice Platforms</div>
+  <div class="card-grid" style="margin-bottom:40px;">
+    <div class="link-card reveal" data-cat="practice"><div class="card-cat">Practice</div><div class="card-name">TryHackMe</div><div class="card-desc">Browser-based guided hacking labs — perfect for beginners</div><a href="https://tryhackme.com" class="card-link" target="_blank" rel="noopener noreferrer">tryhackme.com</a></div>
+    <div class="link-card reveal" data-cat="practice"><div class="card-cat">Practice</div><div class="card-name">Hack The Box</div><div class="card-desc">Real penetration testing challenges and CTF machines</div><a href="https://www.hackthebox.com" class="card-link" target="_blank" rel="noopener noreferrer">hackthebox.com</a></div>
+    <div class="link-card reveal" data-cat="practice"><div class="card-cat">Practice</div><div class="card-name">PicoCTF</div><div class="card-desc">Beginner CTF competitions by Carnegie Mellon University</div><a href="https://picoctf.org" class="card-link" target="_blank" rel="noopener noreferrer">picoctf.org</a></div>
+    <div class="link-card reveal" data-cat="practice"><div class="card-cat">Practice</div><div class="card-name">OverTheWire</div><div class="card-desc">Learn Linux and security through war games in the terminal</div><a href="https://overthewire.org" class="card-link" target="_blank" rel="noopener noreferrer">overthewire.org</a></div>
+    <div class="link-card reveal" data-cat="practice"><div class="card-cat">Practice</div><div class="card-name">VulnHub</div><div class="card-desc">Download vulnerable VMs to practice locally</div><a href="https://www.vulnhub.com" class="card-link" target="_blank" rel="noopener noreferrer">vulnhub.com</a></div>
+    <div class="link-card reveal" data-cat="practice"><div class="card-cat">Practice</div><div class="card-name">Root-Me</div><div class="card-desc">400+ security challenges across many categories</div><a href="https://www.root-me.org" class="card-link" target="_blank" rel="noopener noreferrer">root-me.org</a></div>
+    <div class="link-card reveal" data-cat="practice"><div class="card-cat">Practice</div><div class="card-name">CTFtime</div><div class="card-desc">Calendar and rankings for all active CTF competitions</div><a href="https://ctftime.org" class="card-link" target="_blank" rel="noopener noreferrer">ctftime.org</a></div>
+    <div class="link-card reveal" data-cat="practice"><div class="card-cat">Practice</div><div class="card-name">OWASP WebGoat</div><div class="card-desc">Deliberately insecure web app for learning web attacks</div><a href="https://owasp.org/www-project-webgoat" class="card-link" target="_blank" rel="noopener noreferrer">owasp.org</a></div>
+  </div>
+
+  <!-- Full Resources -->
+  <div class="subsection-title">All Resources</div>
+  <div class="section-controls">
+    <div class="search-wrap">
+      <span class="search-ico">⌕</span>
+      <input type="text" class="local-search" placeholder="Search cyber resources..." data-target="cyber-grid">
+    </div>
+    <div class="filter-btns" data-target="cyber-grid" data-attr="data-cat">
+      <button class="filter-btn active" data-filter="all">All</button>
+      <button class="filter-btn" data-filter="Networking">Networking</button>
+      <button class="filter-btn" data-filter="Linux">Linux</button>
+      <button class="filter-btn" data-filter="Ethical Hacking">Ethical Hacking</button>
+      <button class="filter-btn" data-filter="Web Security">Web Security</button>
+      <button class="filter-btn" data-filter="Tools">Tools</button>
+      <button class="filter-btn" data-filter="Certifications">Certifications</button>
+    </div>
+  </div>
+  <div class="card-grid" id="cyber-grid">
+    <div class="link-card reveal" data-cat="Ethical Hacking" data-name="TryHackMe" data-desc="Beginner-friendly guided hacking labs and learning paths"><div class="card-cat">Ethical Hacking</div><div class="card-name">TryHackMe</div><div class="card-desc">Beginner-friendly guided hacking labs and learning paths</div><a href="https://tryhackme.com" class="card-link" target="_blank" rel="noopener noreferrer">tryhackme.com</a></div>
+    <div class="link-card reveal" data-cat="Ethical Hacking" data-name="Hack The Box" data-desc="Advanced hands-on penetration testing challenges"><div class="card-cat">Ethical Hacking</div><div class="card-name">Hack The Box</div><div class="card-desc">Advanced hands-on penetration testing challenges</div><a href="https://www.hackthebox.com" class="card-link" target="_blank" rel="noopener noreferrer">hackthebox.com</a></div>
+    <div class="link-card reveal" data-cat="Linux" data-name="OverTheWire" data-desc="Learn Linux and security through fun war games"><div class="card-cat">Linux</div><div class="card-name">OverTheWire</div><div class="card-desc">Learn Linux and security through fun war games</div><a href="https://overthewire.org" class="card-link" target="_blank" rel="noopener noreferrer">overthewire.org</a></div>
+    <div class="link-card reveal" data-cat="Ethical Hacking" data-name="PicoCTF" data-desc="CTF competitions for beginners by Carnegie Mellon"><div class="card-cat">Ethical Hacking</div><div class="card-name">PicoCTF</div><div class="card-desc">CTF competitions for beginners by Carnegie Mellon</div><a href="https://picoctf.org" class="card-link" target="_blank" rel="noopener noreferrer">picoctf.org</a></div>
+    <div class="link-card reveal" data-cat="Certifications" data-name="Cybrary" data-desc="Free cybersecurity courses and career paths"><div class="card-cat">Certifications</div><div class="card-name">Cybrary</div><div class="card-desc">Free cybersecurity courses and career paths</div><a href="https://www.cybrary.it" class="card-link" target="_blank" rel="noopener noreferrer">cybrary.it</a></div>
+    <div class="link-card reveal" data-cat="Web Security" data-name="OWASP" data-desc="Open standard for web application security knowledge"><div class="card-cat">Web Security</div><div class="card-name">OWASP</div><div class="card-desc">Open standard for web application security knowledge</div><a href="https://owasp.org" class="card-link" target="_blank" rel="noopener noreferrer">owasp.org</a></div>
+    <div class="link-card reveal" data-cat="Web Security" data-name="PortSwigger Web Academy" data-desc="Free hands-on web security labs by Burp Suite creators"><div class="card-cat">Web Security</div><div class="card-name">PortSwigger Web Academy</div><div class="card-desc">Free hands-on web security labs by Burp Suite creators</div><a href="https://portswigger.net/web-security" class="card-link" target="_blank" rel="noopener noreferrer">portswigger.net</a></div>
+    <div class="link-card reveal" data-cat="Networking" data-name="Wireshark" data-desc="Industry-standard network packet analyzer"><div class="card-cat">Networking</div><div class="card-name">Wireshark</div><div class="card-desc">Industry-standard network packet analyzer</div><a href="https://www.wireshark.org" class="card-link" target="_blank" rel="noopener noreferrer">wireshark.org</a></div>
+    <div class="link-card reveal" data-cat="Tools" data-name="Nmap" data-desc="Powerful network scanning and host discovery tool"><div class="card-cat">Tools</div><div class="card-name">Nmap</div><div class="card-desc">Powerful network scanning and host discovery tool</div><a href="https://nmap.org" class="card-link" target="_blank" rel="noopener noreferrer">nmap.org</a></div>
+    <div class="link-card reveal" data-cat="Tools" data-name="Metasploit" data-desc="World's most used penetration testing framework"><div class="card-cat">Tools</div><div class="card-name">Metasploit</div><div class="card-desc">World's most used penetration testing framework</div><a href="https://www.metasploit.com" class="card-link" target="_blank" rel="noopener noreferrer">metasploit.com</a></div>
+    <div class="link-card reveal" data-cat="Tools" data-name="Burp Suite" data-desc="Web app security testing and interception proxy"><div class="card-cat">Tools</div><div class="card-name">Burp Suite</div><div class="card-desc">Web app security testing and interception proxy</div><a href="https://portswigger.net/burp" class="card-link" target="_blank" rel="noopener noreferrer">portswigger.net/burp</a></div>
+    <div class="link-card reveal" data-cat="Linux" data-name="Kali Linux" data-desc="Debian-based Linux distro built for security testing"><div class="card-cat">Linux</div><div class="card-name">Kali Linux</div><div class="card-desc">Debian-based Linux distro built for security testing</div><a href="https://www.kali.org" class="card-link" target="_blank" rel="noopener noreferrer">kali.org</a></div>
+    <div class="link-card reveal" data-cat="Networking" data-name="Cisco Networking Academy" data-desc="Free networking and cybersecurity courses by Cisco"><div class="card-cat">Networking</div><div class="card-name">Cisco Networking Academy</div><div class="card-desc">Free networking and cybersecurity courses by Cisco</div><a href="https://www.netacad.com" class="card-link" target="_blank" rel="noopener noreferrer">netacad.com</a></div>
+    <div class="link-card reveal" data-cat="Certifications" data-name="CompTIA Security+" data-desc="Entry-level cybersecurity certification globally recognized"><div class="card-cat">Certifications</div><div class="card-name">CompTIA Security+</div><div class="card-desc">Entry-level cybersecurity certification globally recognized</div><a href="https://www.comptia.org/certifications/security" class="card-link" target="_blank" rel="noopener noreferrer">comptia.org</a></div>
+    <div class="link-card reveal" data-cat="Certifications" data-name="CEH — EC-Council" data-desc="Certified Ethical Hacker official certification path"><div class="card-cat">Certifications</div><div class="card-name">CEH — EC-Council</div><div class="card-desc">Certified Ethical Hacker official certification path</div><a href="https://www.eccouncil.org/train-certify/certified-ethical-hacker-ceh" class="card-link" target="_blank" rel="noopener noreferrer">eccouncil.org</a></div>
+    <div class="link-card reveal" data-cat="Certifications" data-name="SANS Institute" data-desc="Advanced cybersecurity training and certifications"><div class="card-cat">Certifications</div><div class="card-name">SANS Institute</div><div class="card-desc">Advanced cybersecurity training and certifications</div><a href="https://www.sans.org" class="card-link" target="_blank" rel="noopener noreferrer">sans.org</a></div>
+    <div class="link-card reveal" data-cat="Tools" data-name="Shodan" data-desc="Search engine for finding exposed devices online"><div class="card-cat">Tools</div><div class="card-name">Shodan</div><div class="card-desc">Search engine for finding exposed devices online</div><a href="https://www.shodan.io" class="card-link" target="_blank" rel="noopener noreferrer">shodan.io</a></div>
+    <div class="no-results" id="cyber-grid-no">No results found</div>
+  </div>
+</section>
+
+<!-- ═══ TRADING ═══ -->
+<section id="trading">
+  <div class="section-title">Trading Learning &amp; Resources</div>
+  <p class="section-intro">Learn Forex, Crypto, and technical analysis. Always practice with a demo account before using real money. Manage your risk.</p>
+
+  <!-- Learn Cards -->
+  <div class="subsection-title">Core Concepts</div>
+  <div class="learn-grid">
+    <div class="learn-card reveal"><span class="learn-icon">📈</span><div class="learn-title">What is Forex Trading</div><div class="learn-body">Currency pairs, pips, leverage explained simply. Forex is the world's largest financial market, trading over $6 trillion daily.</div></div>
+    <div class="learn-card reveal"><span class="learn-icon">₿</span><div class="learn-title">What is Crypto Trading</div><div class="learn-body">Spot vs futures, wallets, exchanges explained. Crypto markets are open 24/7 and highly volatile — manage risk carefully.</div></div>
+    <div class="learn-card reveal"><span class="learn-icon">🕯️</span><div class="learn-title">Candlestick Patterns</div><div class="learn-body">Doji, Hammer, Engulfing, Shooting Star — these patterns reveal market sentiment and potential reversals on price charts.</div></div>
+    <div class="learn-card reveal"><span class="learn-icon">🛡️</span><div class="learn-title">Risk Management</div><div class="learn-body">Never risk more than 1-2% per trade. Always use a stop loss. Protecting your capital is the #1 rule of trading.</div></div>
+    <div class="learn-card reveal"><span class="learn-icon">📊</span><div class="learn-title">Technical Analysis Basics</div><div class="learn-body">Support/resistance, trend lines, RSI, MACD, Moving Averages — the core toolkit of every technical trader.</div></div>
+    <div class="learn-card reveal"><span class="learn-icon">🎮</span><div class="learn-title">How to Use Demo Accounts</div><div class="learn-body">Practice without real money, test your strategy first. Treat demo trading seriously — build discipline before going live.</div></div>
+  </div>
+
+  <!-- Demo Platforms -->
+  <div class="subsection-title">Demo &amp; Practice Platforms</div>
+  <div class="card-grid" style="margin-bottom:40px;">
+    <div class="link-card reveal" data-cat="demo"><div class="card-cat">Demo</div><div class="card-name">TradingView Paper Trading</div><div class="card-desc">Free built-in paper trading with real charts — no signup needed</div><a href="https://www.tradingview.com/paper-trading" class="card-link" target="_blank" rel="noopener noreferrer">tradingview.com</a></div>
+    <div class="link-card reveal" data-cat="demo"><div class="card-cat">Demo</div><div class="card-name">Binance Testnet</div><div class="card-desc">Official Binance test environment with fake funds</div><a href="https://testnet.binance.vision" class="card-link" target="_blank" rel="noopener noreferrer">testnet.binance.vision</a></div>
+    <div class="link-card reveal" data-cat="demo"><div class="card-cat">Demo</div><div class="card-name">Bybit Testnet</div><div class="card-desc">Practice crypto futures trading with no real money</div><a href="https://testnet.bybit.com" class="card-link" target="_blank" rel="noopener noreferrer">testnet.bybit.com</a></div>
+    <div class="link-card reveal" data-cat="demo"><div class="card-cat">Demo</div><div class="card-name">Deriv Demo</div><div class="card-desc">Practice trading on Forex, crypto, and synthetics with virtual money</div><a href="https://deriv.com" class="card-link" target="_blank" rel="noopener noreferrer">deriv.com</a></div>
+    <div class="link-card reveal" data-cat="demo"><div class="card-cat">Demo</div><div class="card-name">MetaTrader 4 Demo</div><div class="card-desc">Free Forex demo account — practice with virtual $10,000</div><a href="https://www.metatrader4.com" class="card-link" target="_blank" rel="noopener noreferrer">metatrader4.com</a></div>
+    <div class="link-card reveal" data-cat="demo"><div class="card-cat">Demo</div><div class="card-name">MetaTrader 5 Demo</div><div class="card-desc">Advanced multi-asset demo trading platform</div><a href="https://www.metatrader5.com" class="card-link" target="_blank" rel="noopener noreferrer">metatrader5.com</a></div>
+    <div class="link-card reveal" data-cat="demo"><div class="card-cat">Demo</div><div class="card-name">Exness Demo</div><div class="card-desc">Create a free Forex demo account in minutes</div><a href="https://www.exness.com" class="card-link" target="_blank" rel="noopener noreferrer">exness.com</a></div>
+    <div class="link-card reveal" data-cat="demo"><div class="card-cat">Demo</div><div class="card-name">Octa Demo</div><div class="card-desc">Beginner-friendly Forex demo with full platform access</div><a href="https://www.octabroker.com" class="card-link" target="_blank" rel="noopener noreferrer">octabroker.com</a></div>
+    <div class="link-card reveal" data-cat="demo"><div class="card-cat">Demo</div><div class="card-name">eToro Virtual</div><div class="card-desc">$100,000 virtual portfolio for stocks, crypto, and Forex</div><a href="https://www.etoro.com" class="card-link" target="_blank" rel="noopener noreferrer">etoro.com</a></div>
+    <div class="link-card reveal" data-cat="demo"><div class="card-cat">Demo</div><div class="card-name">Webull Paper Trading</div><div class="card-desc">Free paper trading for stocks and ETFs</div><a href="https://www.webull.com" class="card-link" target="_blank" rel="noopener noreferrer">webull.com</a></div>
+  </div>
+
+  <!-- All Resources -->
+  <div class="subsection-title">All Resources</div>
+  <div class="section-controls">
+    <div class="search-wrap">
+      <span class="search-ico">⌕</span>
+      <input type="text" class="local-search" placeholder="Search trading resources..." data-target="trading-grid">
+    </div>
+    <div class="filter-btns" data-target="trading-grid" data-attr="data-cat">
+      <button class="filter-btn active" data-filter="all">All</button>
+      <button class="filter-btn" data-filter="Forex">Forex</button>
+      <button class="filter-btn" data-filter="Crypto">Crypto</button>
+      <button class="filter-btn" data-filter="Analysis">Analysis</button>
+      <button class="filter-btn" data-filter="Demo">Demo</button>
+      <button class="filter-btn" data-filter="Education">Education</button>
+    </div>
+  </div>
+  <div class="card-grid" id="trading-grid">
+    <div class="link-card reveal" data-cat="Analysis" data-name="TradingView" data-desc="Best charting platform for Forex and Crypto analysis"><div class="card-cat">Analysis</div><div class="card-name">TradingView</div><div class="card-desc">Best charting platform for Forex and Crypto analysis</div><a href="https://www.tradingview.com" class="card-link" target="_blank" rel="noopener noreferrer">tradingview.com</a></div>
+    <div class="link-card reveal" data-cat="Crypto" data-name="Binance" data-desc="World's largest crypto exchange with demo trading"><div class="card-cat">Crypto</div><div class="card-name">Binance</div><div class="card-desc">World's largest crypto exchange with demo trading</div><a href="https://www.binance.com" class="card-link" target="_blank" rel="noopener noreferrer">binance.com</a></div>
+    <div class="link-card reveal" data-cat="Crypto" data-name="Bybit" data-desc="Crypto derivatives exchange with testnet available"><div class="card-cat">Crypto</div><div class="card-name">Bybit</div><div class="card-desc">Crypto derivatives exchange with testnet available</div><a href="https://www.bybit.com" class="card-link" target="_blank" rel="noopener noreferrer">bybit.com</a></div>
+    <div class="link-card reveal" data-cat="Crypto" data-name="OKX" data-desc="Multi-asset crypto exchange with paper trading mode"><div class="card-cat">Crypto</div><div class="card-name">OKX</div><div class="card-desc">Multi-asset crypto exchange with paper trading mode</div><a href="https://www.okx.com" class="card-link" target="_blank" rel="noopener noreferrer">okx.com</a></div>
+    <div class="link-card reveal" data-cat="Crypto" data-name="CoinMarketCap" data-desc="Real-time crypto prices, market caps and data"><div class="card-cat">Crypto</div><div class="card-name">CoinMarketCap</div><div class="card-desc">Real-time crypto prices, market caps and data</div><a href="https://coinmarketcap.com" class="card-link" target="_blank" rel="noopener noreferrer">coinmarketcap.com</a></div>
+    <div class="link-card reveal" data-cat="Crypto" data-name="CoinGecko" data-desc="Crypto data, DeFi stats and portfolio tracking"><div class="card-cat">Crypto</div><div class="card-name">CoinGecko</div><div class="card-desc">Crypto data, DeFi stats and portfolio tracking</div><a href="https://www.coingecko.com" class="card-link" target="_blank" rel="noopener noreferrer">coingecko.com</a></div>
+    <div class="link-card reveal" data-cat="Forex" data-name="MetaTrader 4" data-desc="Classic Forex trading terminal with demo accounts"><div class="card-cat">Forex</div><div class="card-name">MetaTrader 4</div><div class="card-desc">Classic Forex trading terminal with demo accounts</div><a href="https://www.metatrader4.com" class="card-link" target="_blank" rel="noopener noreferrer">metatrader4.com</a></div>
+    <div class="link-card reveal" data-cat="Forex" data-name="MetaTrader 5" data-desc="Advanced multi-asset trading platform"><div class="card-cat">Forex</div><div class="card-name">MetaTrader 5</div><div class="card-desc">Advanced multi-asset trading platform</div><a href="https://www.metatrader5.com" class="card-link" target="_blank" rel="noopener noreferrer">metatrader5.com</a></div>
+    <div class="link-card reveal" data-cat="Forex" data-name="Exness" data-desc="Popular Forex broker with free demo account"><div class="card-cat">Forex</div><div class="card-name">Exness</div><div class="card-desc">Popular Forex broker with free demo account</div><a href="https://www.exness.com" class="card-link" target="_blank" rel="noopener noreferrer">exness.com</a></div>
+    <div class="link-card reveal" data-cat="Forex" data-name="Octa" data-desc="Beginner-friendly Forex broker with demo trading"><div class="card-cat">Forex</div><div class="card-name">Octa</div><div class="card-desc">Beginner-friendly Forex broker with demo trading</div><a href="https://www.octabroker.com" class="card-link" target="_blank" rel="noopener noreferrer">octabroker.com</a></div>
+    <div class="link-card reveal" data-cat="Demo" data-name="Deriv" data-desc="Practice trading with virtual money on multiple markets"><div class="card-cat">Demo</div><div class="card-name">Deriv</div><div class="card-desc">Practice trading with virtual money on multiple markets</div><a href="https://deriv.com" class="card-link" target="_blank" rel="noopener noreferrer">deriv.com</a></div>
+    <div class="link-card reveal" data-cat="Education" data-name="Investopedia" data-desc="Best resource for trading terminology and concepts"><div class="card-cat">Education</div><div class="card-name">Investopedia</div><div class="card-desc">Best resource for trading terminology and concepts</div><a href="https://www.investopedia.com" class="card-link" target="_blank" rel="noopener noreferrer">investopedia.com</a></div>
+    <div class="link-card reveal" data-cat="Education" data-name="Babypips" data-desc="Free complete beginner Forex trading school"><div class="card-cat">Education</div><div class="card-name">Babypips</div><div class="card-desc">Free complete beginner Forex trading school</div><a href="https://www.babypips.com" class="card-link" target="_blank" rel="noopener noreferrer">babypips.com</a></div>
+    <div class="link-card reveal" data-cat="Education" data-name="My Trading Skills" data-desc="Structured trading courses and strategy guides"><div class="card-cat">Education</div><div class="card-name">My Trading Skills</div><div class="card-desc">Structured trading courses and strategy guides</div><a href="https://www.mytradingskills.com" class="card-link" target="_blank" rel="noopener noreferrer">mytradingskills.com</a></div>
+    <div class="link-card reveal" data-cat="Crypto" data-name="CryptoCompare" data-desc="Crypto portfolio tracker and live market data"><div class="card-cat">Crypto</div><div class="card-name">CryptoCompare</div><div class="card-desc">Crypto portfolio tracker and live market data</div><a href="https://www.cryptocompare.com" class="card-link" target="_blank" rel="noopener noreferrer">cryptocompare.com</a></div>
+    <div class="link-card reveal" data-cat="Forex" data-name="Forex Factory" data-desc="Forex economic news calendar and trading community"><div class="card-cat">Forex</div><div class="card-name">Forex Factory</div><div class="card-desc">Forex economic news calendar and trading community</div><a href="https://www.forexfactory.com" class="card-link" target="_blank" rel="noopener noreferrer">forexfactory.com</a></div>
+    <div class="no-results" id="trading-grid-no">No results found</div>
+  </div>
+</section>
+
+<!-- ═══ CONTACT ═══ -->
+<section id="contact">
+  <div class="section-title">Contact</div>
+  <div class="contact-grid">
+    <div class="glass-card reveal">
+      <div class="contact-info-title">Get In Touch</div>
+      <div class="contact-item">👤 Sandaru Gayantha</div>
+      <div class="contact-item">📧 <a href="mailto:sandarugayantha0@gmail.com">sandarugayantha0@gmail.com</a></div>
+      <div class="contact-item">🐙 <a href="https://github.com/sadu5615" target="_blank" rel="noopener noreferrer">github.com/sadu5615</a></div>
+      <div class="contact-socials">
+        <a href="https://github.com/sadu5615" class="social-btn" target="_blank" rel="noopener noreferrer">⌬ GitHub</a>
+        <a href="mailto:sandarugayantha0@gmail.com" class="social-btn">✉ Email</a>
+        <a href="https://wa.me/+94740557849" class="social-btn">✉ Whatsapp</a>
+      </div>
+    </div>
+    <div class="glass-card reveal">
+      <div class="contact-info-title">Send a Message</div>
+      <form class="contact-form" action="https://wa.me/+94740557849" method="post" enctype="text/plain">
+        <input type="text" class="form-input" name="name" placeholder="Your Name" required>
+        <input type="email" class="form-input" name="email" placeholder="Your Email" required>
+        <textarea class="form-textarea" name="message" placeholder="Your Message..." required></textarea>
+        <button type="submit" class="form-submit">Send Message</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <span>sandaru</span> &nbsp;·&nbsp; <a href="mailto:sandarugayantha0@gmail.com">sandarugayantha0@gmail.com</a>
+</footer>
+
+<!-- BACK TO TOP -->
+<button id="backTop" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Back to top">↑</button>
+
+<script>
+// ═══ LOADER ═══
+(function(){
+  const bar = document.getElementById('loaderBar');
+  const pct = document.getElementById('loaderPct');
+  const msg = document.getElementById('loaderMsg');
+  const msgs = ['INITIALIZING SYSTEM...','LOADING RESOURCES...','ESTABLISHING LINK...','READY.'];
+  let p = 0;
+  const iv = setInterval(() => {
+    p += Math.random() * 18 + 4;
+    if(p > 100) p = 100;
+    bar.style.width = p + '%';
+    pct.textContent = Math.floor(p) + '%';
+    msg.textContent = msgs[Math.min(Math.floor(p/30), msgs.length-1)];
+    if(p >= 100){
+      clearInterval(iv);
+      setTimeout(() => {
+        document.getElementById('loader').classList.add('hidden');
+      }, 400);
+    }
+  }, 60);
+})();
+
+// ═══ CANVAS PARTICLES ═══
+(function(){
+  const c = document.getElementById('bgCanvas');
+  const ctx = c.getContext('2d');
+  let W, H, particles = [];
+
+  function resize(){
+    W = c.width = window.innerWidth;
+    H = c.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  class Particle {
+    constructor(){
+      this.reset();
+    }
+    reset(){
+      this.x = Math.random() * W;
+      this.y = Math.random() * H;
+      this.vx = (Math.random() - 0.5) * 0.4;
+      this.vy = (Math.random() - 0.5) * 0.4;
+      this.r = Math.random() * 1.5 + 0.3;
+      this.alpha = Math.random() * 0.7 + 0.1;
+      this.color = Math.random() > 0.7 ? '#ff003c' : '#00f0ff';
+    }
+    update(){
+      this.x += this.vx;
+      this.y += this.vy;
+      if(this.x < 0 || this.x > W || this.y < 0 || this.y > H) this.reset();
+    }
+    draw(){
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.r, 0, Math.PI*2);
+      ctx.fillStyle = this.color;
+      ctx.globalAlpha = this.alpha;
+      ctx.fill();
+    }
+  }
+
+  for(let i = 0; i < 120; i++) particles.push(new Particle());
+
+  function drawConnections(){
+    for(let i = 0; i < particles.length; i++){
+      for(let j = i+1; j < particles.length; j++){
+        const dx = particles[i].x - particles[j].x;
+        const dy = particles[i].y - particles[j].y;
+        const dist = Math.sqrt(dx*dx + dy*dy);
+        if(dist < 90){
+          ctx.beginPath();
+          ctx.moveTo(particles[i].x, particles[i].y);
+          ctx.lineTo(particles[j].x, particles[j].y);
+          ctx.strokeStyle = '#00f0ff';
+          ctx.globalAlpha = (1 - dist/90) * 0.12;
+          ctx.lineWidth = 0.4;
+          ctx.stroke();
+        }
+      }
+    }
+  }
+
+  function loop(){
+    ctx.clearRect(0, 0, W, H);
+    particles.forEach(p => { p.update(); p.draw(); });
+    drawConnections();
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(loop);
+  }
+  loop();
+})();
+
+// ═══ NAVBAR SCROLL SHRINK + ACTIVE LINK ═══
+const navbar = document.getElementById('navbar');
+const navLinks = document.querySelectorAll('.nav-links a');
+const sections = document.querySelectorAll('section[id]');
+const backTop = document.getElementById('backTop');
+
+window.addEventListener('scroll', () => {
+  const y = window.scrollY;
+  navbar.classList.toggle('shrunk', y > 60);
+  backTop.classList.toggle('visible', y > 300);
+
+  // Active link
+  let current = '';
+  sections.forEach(s => {
+    if(window.scrollY >= s.offsetTop - 120) current = s.id;
+  });
+  navLinks.forEach(a => {
+    a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+  });
+});
+
+// ═══ HAMBURGER ═══
+const ham = document.getElementById('hamburger');
+const mob = document.getElementById('mobileMenu');
+ham.addEventListener('click', () => {
+  ham.classList.toggle('open');
+  mob.classList.toggle('open');
+});
+function closeMobile(){
+  ham.classList.remove('open');
+  mob.classList.remove('open');
+}
+
+// ═══ SCROLL REVEAL ═══
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if(e.isIntersecting) { e.target.classList.add('visible'); }
+  });
+}, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// ═══ FILTER + LOCAL SEARCH ═══
+function setupFilter(gridId, filterGroup){
+  const grid = document.getElementById(gridId);
+  if(!grid) return;
+  const noResults = document.getElementById(gridId + '-no');
+  let activeFilter = 'all';
+  let searchVal = '';
+
+  function applyFilter(){
+    const cards = grid.querySelectorAll('.link-card');
+    let visible = 0;
+    cards.forEach(card => {
+      const cat = (card.dataset.cat || '').toLowerCase();
+      const name = (card.dataset.name || card.querySelector('.card-name')?.textContent || '').toLowerCase();
+      const desc = (card.dataset.desc || card.querySelector('.card-desc')?.textContent || '').toLowerCase();
+      const matchFilter = activeFilter === 'all' || cat === activeFilter.toLowerCase();
+      const matchSearch = !searchVal || name.includes(searchVal) || desc.includes(searchVal) || cat.includes(searchVal);
+      const show = matchFilter && matchSearch;
+      card.classList.toggle('hidden', !show);
+      if(show) visible++;
+    });
+    if(noResults) noResults.style.display = visible === 0 ? 'block' : 'none';
+  }
+
+  // Filter buttons
+  if(filterGroup){
+    filterGroup.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterGroup.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeFilter = btn.dataset.filter;
+        applyFilter();
+      });
+    });
+  }
+
+  return { setSearch: v => { searchVal = v.toLowerCase(); applyFilter(); } };
+}
+
+// Init all grids
+const grids = {
+  'tools-grid': setupFilter('tools-grid', document.querySelector('.filter-btns[data-target="tools-grid"]')),
+  'movies-grid': setupFilter('movies-grid', document.querySelector('.filter-btns[data-target="movies-grid"]')),
+  'mods-grid': setupFilter('mods-grid', document.querySelector('.filter-btns[data-target="mods-grid"]')),
+  'cyber-grid': setupFilter('cyber-grid', document.querySelector('.filter-btns[data-target="cyber-grid"]')),
+  'trading-grid': setupFilter('trading-grid', document.querySelector('.filter-btns[data-target="trading-grid"]')),
+};
+
+// Local search inputs
+document.querySelectorAll('.local-search').forEach(input => {
+  const target = input.dataset.target;
+  input.addEventListener('input', () => {
+    if(grids[target]) grids[target].setSearch(input.value);
+  });
+});
+
+// ═══ GLOBAL SEARCH ═══
+const globalSearch = document.getElementById('globalSearch');
+globalSearch.addEventListener('input', () => {
+  const val = globalSearch.value.toLowerCase().trim();
+  // Apply to all grids
+  Object.values(grids).forEach(g => { if(g) g.setSearch(val); });
+  // Sync local search inputs
+  document.querySelectorAll('.local-search').forEach(inp => { inp.value = globalSearch.value; });
+  // Also filter non-grid cards
+  document.querySelectorAll('.link-card:not([id])').forEach(card => {
+    if(!card.closest('[id$="-grid"]')){
+      const txt = card.textContent.toLowerCase();
+      card.classList.toggle('hidden', val && !txt.includes(val));
+    }
+  });
+  // Scroll to first section with visible results if searching
+  if(val){
+    const firstVisible = document.querySelector('.link-card:not(.hidden)');
+    if(firstVisible){
+      firstVisible.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }
+});
+</script>
+</body>
+</html>
